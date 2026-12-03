@@ -109,6 +109,16 @@ export const ROLES: Role[] = [
 
 export const PRODUCTS: Product[] = [
   {
+    title: "PaceGuard",
+    kicker: "Trading guardrails",
+    summary:
+      "Personal risk guardrails for self-directed traders. Write a Trading Constitution, import closed trades from a Deriv demo account or MT5 history, and see each trade checked against your own limits — without ever placing, blocking, or recommending a trade.",
+    image: "/paceguard.png",
+    href: "https://web-eta-nine-54.vercel.app/",
+    tags: ["Fintech", "Risk engine", "Read-only"],
+    featured: true,
+  },
+  {
     title: "Owlle",
     kicker: "Legal AI",
     summary:
