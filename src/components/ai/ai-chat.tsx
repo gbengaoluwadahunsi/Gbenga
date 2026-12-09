@@ -11,6 +11,19 @@ interface Message {
 
 const SUGGESTIONS = ["What has he shipped?", "What's his stack?", "AI / ML expertise?", "Is he available?"]
 
+function formatReply(text: string) {
+  const clean = text
+    .replace(/\*\*/g, "")
+    .replace(/\*/g, "")
+    .replace(/^#{1,3}\s+/gm, "")
+  return clean.split("\n").map((line, i) => (
+    <span key={i}>
+      {i > 0 && <br />}
+      {line}
+    </span>
+  ))
+}
+
 export function AIChat() {
   const [isOpen, setIsOpen] = useState(false)
   const [messages, setMessages] = useState<Message[]>([
@@ -129,7 +142,7 @@ export function AIChat() {
           <div className="thread" ref={threadRef} role="log" aria-live="polite">
             {messages.map((m) => (
               <div key={m.id} className={`msg ${m.sender === "user" ? "me" : "bot"}`}>
-                {m.text}
+                {m.sender === "ai" ? formatReply(m.text) : m.text}
               </div>
             ))}
             {isLoading && (
