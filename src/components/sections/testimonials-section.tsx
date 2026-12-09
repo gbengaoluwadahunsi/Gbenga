@@ -4,6 +4,7 @@ import Image from "next/image"
 import { motion } from "framer-motion"
 import DataLoader from "@/lib/data-loader"
 import { Card, CardContent } from "@/components/ui/card"
+import type { Testimonial } from "@/types"
 
 const fadeInUp = {
   initial: { opacity: 0, y: 20 },
@@ -48,7 +49,7 @@ export function TestimonialsSection() {
           variants={staggerContainer}
           viewport={{ once: true }}
         >
-          {testimonials.map((testimonial) => (
+          {testimonials.map((testimonial: Testimonial) => (
             <motion.div key={testimonial.id} variants={fadeInUp} className="h-full">
               <Card className="h-full flex flex-col bg-primary/10 dark:bg-primary-dark/10 shadow-lg hover:shadow-xl transition-shadow duration-300 rounded-xl overflow-hidden border border-primary/20 dark:border-primary-dark/20">
                 <CardContent className="p-6 flex flex-col flex-grow space-y-4">

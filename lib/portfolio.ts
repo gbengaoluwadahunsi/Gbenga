@@ -42,7 +42,7 @@ export const NAV = [
 
 export const STATS: Stat[] = [
   { value: "4+", label: "Years shipping AI" },
-  { value: "8", label: "Products live" },
+  { value: "10", label: "Products live" },
   { value: "Ex-CTO", label: "Novate AI" },
   { value: "99.9%", label: "Uptime, healthcare AI" },
 ]
@@ -126,6 +126,26 @@ export const PRODUCTS: Product[] = [
     image: "/owlle.png",
     href: "https://owlle-psi.vercel.app/",
     tags: ["On-device AI", "Legal", "Privacy-first"],
+    featured: true,
+  },
+  {
+    title: "Prezzence",
+    kicker: "AI interview coach",
+    summary:
+      "Voice-led AI interview practice for job seekers and executives. Realistic interviewers ask, react, score and coach your answers across technical, board, investor and leadership scenarios, with personalised feedback and progress tracking.",
+    image: "/prezzence.png",
+    href: "https://prezzence-web.vercel.app",
+    tags: ["AI", "Voice", "Interview prep"],
+    featured: true,
+  },
+  {
+    title: "AfterDoc",
+    kicker: "Patient health AI",
+    summary:
+      "Turns lab reports, discharge notes and prescriptions into plain language, flags results that sit outside the ranges printed on the report, and prepares clear questions for the next appointment — all on the user's device, with no diagnosis.",
+    image: "/afterdoc.png",
+    href: "https://afterdoc-eight.vercel.app",
+    tags: ["Health AI", "On-device", "Privacy-first"],
     featured: true,
   },
   {

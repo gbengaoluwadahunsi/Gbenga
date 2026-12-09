@@ -25,8 +25,8 @@ export type Experience = {
   title: string;
   company: string;
   period: string;
-  startDate: Date;
-  endDate?: Date;
+  startDate: string | Date;
+  endDate?: string | Date;
   description: string;
   achievements?: string[];
   technologies?: string[];

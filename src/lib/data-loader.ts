@@ -1,9 +1,9 @@
 import type { Project, Experience, Skill, Testimonial } from '@/types';
 
 // Import data files
-import projectsData from '@/data/projects.json';
-import experienceData from '@/data/experience.json';
-import skillsData from '@/data/skills.json';
+import projectsData from '@/src/data/projects.json';
+import experienceData from '@/src/data/experience.json';
+import skillsData from '@/src/data/skills.json';
 
 // Type for skills data structure
 type SkillsDataType = {

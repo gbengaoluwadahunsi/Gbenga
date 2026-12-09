@@ -1,103 +1,82 @@
 import { NextRequest, NextResponse } from "next/server"
-import DataLoader from "@/lib/data-loader"
+import { PROFILE, PRODUCTS, ROLES, CAPABILITIES, STACK, STATS } from "@/lib/portfolio"
 
-type AnyProject = { title: string; description: string; featured?: boolean; category?: string; technologies?: string[] }
-type AnySkill = { name: string; category: string; proficiency?: string }
-type AnyExp = { title: string; company: string; isCurrentRole?: boolean; period?: string; description?: string }
+const has = (m: string, re: RegExp) => re.test(m)
 
-/**
- * Rule-based responder. Always available — used as a fallback when no LLM
- * key is configured, or if the LLM request fails for any reason.
- */
-function ruleBasedReply(
-  message: string,
-  data: { projects: AnyProject[]; skills: AnySkill[]; experience: AnyExp[]; stats: ReturnType<typeof DataLoader.getStats> }
-): string {
-  const { projects, skills, experience, stats } = data
+/** Deterministic fallback, used when no LLM key is configured or the request fails. */
+function ruleBasedReply(message: string): string {
   const m = message.toLowerCase()
+  const featured = PRODUCTS.filter((p) => p.featured)
 
-  if (m.includes("project") || m.includes("work") || m.includes("build")) {
-    const featuredCount = projects.filter((p) => p.featured).length
-    return `I've worked on ${projects.length} projects, with ${featuredCount} featured ones. Some highlights include:\n\n${projects
-      .slice(0, 3)
-      .map((p) => `• ${p.title} - ${p.description}`)
+  if (has(m, /\b(name|called)\b/)) {
+    return `His name is ${PROFILE.name}, a ${PROFILE.role}.`
+  }
+
+  if (has(m, /\b(available|availability|hire|hiring|contact|email|reach)\b/)) {
+    return `${PROFILE.availability}. You can reach him at ${PROFILE.email} or through the contact form on this page.`
+  }
+
+  if (has(m, /\b(projects?|work|built|build|ship(ped)?|launch(ed)?|products?|portfolio)\b/)) {
+    return `Gbenga has ${PRODUCTS.length} products live. Featured:\n\n${featured
+      .map((p) => `• ${p.title}${p.kicker ? ` (${p.kicker})` : ""} - ${p.summary.split(". ")[0].replace(/\.$/, "")}`)
       .join("\n")}`
   }
 
-  if (
-    m.includes("skill") || m.includes("technology") || m.includes("technologies") ||
-    m.includes("tech") || m.includes("stack") || m.includes("expertise") ||
-    m.includes("tool") || m.includes("language") || m.includes("framework")
-  ) {
-    const names = (cat: string) => skills.filter((s) => s.category === cat).map((s) => s.name)
-    return `Here's Gbenga's tech stack:\n\n▸ Frontend: ${names("frontend").join(", ")}\n\n▸ Backend: ${names("backend").join(", ")}\n\n▸ AI / ML: ${names("ai").slice(0, 14).join(", ")}\n\n▸ Tools: ${names("tools").join(", ")}`
+  if (has(m, /\b(skills?|technolog(y|ies)|tech|stack|expertise|tools?|languages?|frameworks?)\b/)) {
+    return `Stack: ${STACK.join(", ")}.\n\n${CAPABILITIES.map((c) => `▸ ${c.title}: ${c.stack.join(", ")}`).join("\n")}`
   }
 
-  if (m.includes("experience") || m.includes("role") || m.includes("job") || m.includes("work at")) {
-    const current = experience.find((e) => e.isCurrentRole)
-    return `I have ${stats.yearsOfExperience}+ years of experience. Currently, I'm ${current?.title} at ${current?.company}.\n\nPrevious roles include:\n${experience
-      .filter((e) => !e.isCurrentRole)
-      .map((e) => `• ${e.title} at ${e.company}`)
-      .join("\n")}`
+  if (has(m, /\b(experience|roles?|jobs?|career|companies|company|cto)\b/)) {
+    return `Career so far:\n${ROLES.map((r) => `• ${r.title}, ${r.org} (${r.period})`).join("\n")}`
   }
 
-  if (m.includes("ai") || m.includes("machine learning") || m.includes("llm") || m.includes("generative")) {
-    const aiSkills = skills.filter((s) => s.category === "ai")
-    const aiProjects = projects.filter((p) => (p.category || "").toLowerCase().includes("ai"))
-    return `I'm passionate about AI engineering! I have expertise in:\n${aiSkills.map((s) => `• ${s.name} (${s.proficiency})`).join("\n")}\n\nRelevant projects: ${aiProjects.map((p) => p.title).join(", ")}`
+  if (has(m, /\b(ai|ml|machine learning|llm|generative|rag)\b/)) {
+    const ai = CAPABILITIES.find((c) => c.title === "AI Engineering")
+    const aiProducts = PRODUCTS.filter((p) => p.tags.some((t) => /ai|rag|llm|tts|ocr/i.test(t)))
+    return `${ai?.summary} Focus areas: ${ai?.stack.join(", ")}.\n\nAI products: ${aiProducts.map((p) => p.title).join(", ")}.`
   }
 
-  if (m.includes("hi") || m.includes("hello") || m.includes("hey")) {
-    return `Hey! I'm an AI assistant trained on Gbenga's portfolio. Ask me about their:\n• Projects and products they've built\n• Technical skills and expertise\n• Professional experience\n• AI/ML specializations`
+  if (has(m, /\b(hi|hello|hey)\b/)) {
+    return `Hey! I'm ${PROFILE.firstName}'s portfolio assistant. Ask about his products, stack, experience, or availability.`
   }
 
-  if (m.includes("summary") || m.includes("tell me about") || m.includes("who")) {
-    return `Gbenga is a full-stack engineer and AI architect with ${stats.yearsOfExperience}+ years of experience. They've:\n• Built ${stats.totalProjects} projects (${stats.featuredProjects} featured)\n• Mastered ${stats.totalSkills} technologies across ${stats.categories} categories\n• Specialized in AI engineering and full-stack development`
-  }
-
-  const featuredNames = projects.filter((p) => p.featured).slice(0, 2).map((p) => p.title)
-  const recent = featuredNames.length ? featuredNames.join(" & ") : projects.slice(0, 2).map((p) => p.title).join(" & ")
-  return `Happy to help — here's a quick snapshot of Gbenga:\n\n• Fullstack & AI engineer shipping ${stats.totalProjects} products across web, mobile & edge\n• Recent work: ${recent}\n• AI focus: RAG, agentic systems, and privacy-first on-device ML\n\nAsk me to go deeper on his projects, tech stack, experience, or AI work.`
+  return `${PROFILE.name} is a ${PROFILE.role}. ${PROFILE.positioning}\n\nAsk me about his products (e.g. ${featured
+    .slice(0, 3)
+    .map((p) => p.title)
+    .join(", ")}), stack, experience, or availability.`
 }
 
-/** Build a compact, factual context block from portfolio data for the LLM. */
-function buildContext(projects: AnyProject[], skills: AnySkill[], experience: AnyExp[]): string {
-  const byCat = (cat: string) => skills.filter((s) => s.category === cat).map((s) => s.name).join(", ")
-  const projectLines = projects
-    .map((p) => `- ${p.title}${p.featured ? " (featured)" : ""}: ${p.description}${p.technologies?.length ? ` [${p.technologies.join(", ")}]` : ""}`)
-    .join("\n")
-  const expLines = experience
-    .map((e) => `- ${e.title} at ${e.company}${e.period ? ` (${e.period})` : ""}${e.isCurrentRole ? " — current" : ""}${e.description ? `: ${e.description}` : ""}`)
-    .join("\n")
+function buildContext(): string {
   return [
-    "PROJECTS:", projectLines,
-    "\nSKILLS:",
-    `Frontend: ${byCat("frontend")}`,
-    `Backend: ${byCat("backend")}`,
-    `AI/ML: ${byCat("ai")}`,
-    `Tools: ${byCat("tools")}`,
-    "\nEXPERIENCE:", expLines,
+    `PROFILE: ${PROFILE.name}, ${PROFILE.role}. ${PROFILE.positioning} ${PROFILE.availability}. Email: ${PROFILE.email}.`,
+    `STATS: ${STATS.map((s) => `${s.value} ${s.label}`).join("; ")}`,
+    "\nPRODUCTS:",
+    ...PRODUCTS.map(
+      (p) => `- ${p.title}${p.kicker ? ` (${p.kicker})` : ""}${p.featured ? " [featured]" : ""}: ${p.summary} [${p.tags.join(", ")}] ${p.href}`,
+    ),
+    "\nEXPERIENCE:",
+    ...ROLES.map((r) => `- ${r.title} at ${r.org} (${r.period})${r.current ? " — current" : ""}: ${r.impact}`),
+    "\nCAPABILITIES:",
+    ...CAPABILITIES.map((c) => `- ${c.title}: ${c.summary} [${c.stack.join(", ")}]`),
+    `\nSTACK: ${STACK.join(", ")}`,
   ].join("\n")
 }
 
-/**
- * Call an OpenAI-compatible chat API (Groq by default; DeepSeek/OpenAI via env).
- * Returns null on any failure so the caller can fall back to the rule responder.
- */
-async function llmReply(message: string, contextBlock: string): Promise<string | null> {
+/** OpenAI-compatible chat API (Groq by default). Returns null on any failure. */
+async function llmReply(message: string): Promise<string | null> {
   const apiKey = process.env.LLM_API_KEY || process.env.GROQ_API_KEY
   if (!apiKey) return null
 
   const baseUrl = process.env.LLM_BASE_URL || "https://api.groq.com/openai/v1"
-  const model = process.env.LLM_MODEL || "llama-3.3-70b-versatile"
+  const model = process.env.LLM_MODEL || "openai/gpt-oss-120b"
 
   const system =
-    "You are the portfolio assistant for Gbenga Oluwadahunsi, a fullstack & AI engineer. " +
+    `You are the portfolio assistant for ${PROFILE.name}, a ${PROFILE.role}. ` +
     "Answer questions about Gbenga concisely and accurately using ONLY the context below. " +
     "Speak about Gbenga in the third person. Keep replies short — a few sentences or a tight list. " +
-    "If a question is unrelated to Gbenga or his work, politely steer back to his projects, skills, or experience. " +
+    "If a question is unrelated to Gbenga or his work, politely steer back to his products, skills, or experience. " +
     "Never invent facts not present in the context.\n\n" +
-    contextBlock
+    buildContext()
 
   try {
     const res = await fetch(`${baseUrl}/chat/completions`, {
@@ -107,7 +86,7 @@ async function llmReply(message: string, contextBlock: string): Promise<string |
       body: JSON.stringify({
         model,
         temperature: 0.4,
-        max_tokens: 500,
+        max_tokens: 1000,
         messages: [
           { role: "system", content: system },
           { role: "user", content: message },
@@ -119,8 +98,7 @@ async function llmReply(message: string, contextBlock: string): Promise<string |
       return null
     }
     const data = await res.json()
-    const text = data?.choices?.[0]?.message?.content?.trim()
-    return text || null
+    return data?.choices?.[0]?.message?.content?.trim() || null
   } catch (err) {
     console.error("LLM request error:", err)
     return null
@@ -131,19 +109,12 @@ export async function POST(request: NextRequest) {
   try {
     const { message } = await request.json()
 
-    if (!message || !message.trim()) {
+    if (!message || !String(message).trim()) {
       return NextResponse.json({ error: "Message is required" }, { status: 400 })
     }
 
-    const projects = DataLoader.getProjects() as AnyProject[]
-    const skills = DataLoader.getAllSkills() as AnySkill[]
-    const experience = DataLoader.getExperience() as AnyExp[]
-    const stats = DataLoader.getStats()
-
-    // Prefer a real LLM when a key is configured; otherwise (or on failure)
-    // fall back to the deterministic rule-based responder.
-    const fromLLM = await llmReply(message, buildContext(projects, skills, experience))
-    const reply = fromLLM ?? ruleBasedReply(message, { projects, skills, experience, stats })
+    const fromLLM = await llmReply(message)
+    const reply = fromLLM ?? ruleBasedReply(message)
 
     return NextResponse.json({ reply, source: fromLLM ? "llm" : "rules" })
   } catch (error) {

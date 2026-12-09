@@ -133,6 +133,41 @@ export class DataLoader {
     )
   }
 
+  static getTestimonials() {
+    return [
+      {
+        id: "testimonial-1",
+        name: "Sarah Johnson",
+        title: "CTO",
+        company: "Tech Innovations Inc.",
+        quote: "Gbenga is an exceptional developer who consistently delivers high-quality code. His attention to detail and problem-solving skills make him a valuable asset to any team.",
+        avatar: "/sarah.png",
+        relationship: "Former Manager",
+        featured: true
+      },
+      {
+        id: "testimonial-2",
+        name: "Michael Chen",
+        title: "Product Manager",
+        company: "Digital Solutions Ltd.",
+        quote: "Working with Gbenga was a pleasure. He not only delivered the project on time but also suggested improvements that enhanced the overall user experience.",
+        avatar: "/Michael.png",
+        relationship: "Colleague",
+        featured: true
+      },
+      {
+        id: "testimonial-3",
+        name: "Joseph James",
+        title: "Lead Designer",
+        company: "WebTech Startup",
+        quote: "Gbenga's technical expertise and collaborative approach made our project a success. He's not just a developer but a true problem solver.",
+        avatar: "/Joseph.png",
+        relationship: "Former Colleague",
+        featured: true
+      }
+    ]
+  }
+
   static getStats() {
     return {
       totalProjects: this.getProjects().length,

@@ -49,7 +49,7 @@ export function ExperienceSection() {
               company={exp.company}
               period={exp.period}
               description={exp.description}
-              technologies={exp.technologies}
+              technologies={exp.technologies || []}
             />
           ))}
         </motion.div>
